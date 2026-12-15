@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AFTERTIME</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cinzel:wght@500&family=Tajawal:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#050610;
+  --navy:#0b1130;
+  --gold:#d9b873;
+  --text:#f3efe6;
+  --muted:#9a9cab;
+  box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0;min-height:100%;background:var(--night);color:var(--text);font-family:"Tajawal",system-ui,sans-serif}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;position:relative}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.glow{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 45% at 50% 40%,rgba(20,30,90,.55),transparent 70%)}
+header{position:relative;z-index:2;padding:calc(env(safe-area-inset-top,0px) + 34px) 22px 0}
+.logo{font-family:"Cinzel",serif;color:var(--gold);letter-spacing:.38em;font-size:1.15rem;margin:0 0 30px;text-align:right}
+nav{display:flex;justify-content:space-between;gap:10px}
+nav a{color:var(--muted);text-decoration:none;font-size:1.05rem;font-weight:300}
+nav a:hover,nav a:focus-visible{color:var(--gold);outline:none}
+main{position:relative;z-index:2;min-height:calc(100dvh - 150px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px 90px}
+.tag{font-size:.95rem;letter-spacing:.22em;color:var(--gold);opacity:.85;margin:0 0 34px;font-weight:300}
+h1{font-family:"Aref Ruqaa",serif;font-weight:400;font-size:clamp(2.6rem,12vw,4.6rem);line-height:1.5;margin:0 0 30px}
+h1 span{display:block;color:var(--gold)}
+.lead{max-width:34ch;font-size:1.1rem;line-height:2.1;color:var(--muted);font-weight:300;margin:0 0 46px}
+.actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.btn{font-family:inherit;font-size:1.05rem;padding:16px 34px;border-radius:999px;text-decoration:none;cursor:pointer;transition:transform .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--gold);color:#1a1405;border:1px solid var(--gold);font-weight:500}
+.btn.ghost{background:transparent;color:var(--text);border:1.5px solid rgba(255,255,255,.22)}
+.btn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#sound{position:fixed;z-index:5;left:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);width:64px;height:64px;border-radius:50%;
+  background:rgba(5,6,16,.55);border:1px solid rgba(255,255,255,.28);color:var(--text);font-size:1.6rem;cursor:pointer;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#sound:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+#sound.off{opacity:.55}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+
+<header>
+  <p class="logo">AFTERTIME</p>
+  <nav aria-label="القائمة">
+    <a href="#how">كيف تعمل</a>
+    <a href="#create">إنشاء</a>
+    <a href="#stars">نجومي</a>
+    <a href="#memories">الذكريات</a>
+  </nav>
+</header>
+
+<main>
+  <p class="tag">نجوم الذكريات الرقمية</p>
+  <h1>بعض اللحظات تستحق <span>عمراً آخر.</span></h1>
+  <p class="lead">اكتب لنفسك في المستقبل أو لشخص تحبه. أغلق النجمة، حدّد موعداً، ودعها تنتظر بين النجوم حتى يحين وقتها.</p>
+  <div class="actions">
+    <a class="btn primary" href="#create">أنشئ نجمتك</a>
+    <a class="btn ghost" href="#memories">✦ استكشف الذكريات</a>
+  </div>
+</main>
+
+<button id="sound" class="off" type="button" aria-label="تشغيل أو إيقاف الصوت">🔇</button>
+<audio id="bg" src="bg.mp3" loop preload="auto"></audio>
+
+<script>
+// Starfield
+(function(){
+  var c=document.getElementById('sky'),x=c.getContext('2d'),stars=[],W,H;
+  var colors=['#ffffff','#d9b873','#8fa6ff','#e8d9b0'];
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size(){
+    var d=window.devicePixelRatio||1;
+    W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+    stars=[];var n=Math.round(W*H/5500);
+    for(var i=0;i<n;i++)stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+.4,
+      c:colors[Math.floor(Math.random()*colors.length)],p:Math.random()*6.28,s:Math.random()*.02+.005});
+  }
+  function draw(){
+    x.clearRect(0,0,W,H);
+    for(var i=0;i<stars.length;i++){
+      var s=stars[i];s.p+=s.s;
+      x.globalAlpha=.25+.6*Math.abs(Math.sin(s.p));
+      x.fillStyle=s.c;x.fillRect(s.x,s.y,s.r,s.r);
+    }
+    x.globalAlpha=1;
+    if(!reduce)requestAnimationFrame(draw);
+  }
+  addEventListener('resize',size);size();draw();
+})();
+
+// Sound (browsers block autoplay, so it starts on first tap)
+(function(){
+  var a=document.getElementById('bg'),b=document.getElementById('sound'),on=false;
+  a.volume=.5;
+  function set(v){
+    on=v;b.textContent=v?'🔊':'🔇';b.classList.toggle('off',!v);
+    if(v){a.play().catch(function(){set(false)})}else{a.pause()}
+  }
+  b.addEventListener('click',function(e){e.stopPropagation();set(!on)});
+  document.addEventListener('pointerdown',function f(e){
+    if(e.target!==b&&!on){set(true)}
+    document.removeEventListener('pointerdown',f);
+  });
+})();
+</script>
+</body>
+</html>
