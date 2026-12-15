@@ -3,6 +3,15 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+  <script>
+if('scrollRestoration' in history){history.scrollRestoration='manual';}
+if(location.hash){history.replaceState(null,'',location.pathname+location.search);}
+function top0(){window.scrollTo({top:0,left:0,behavior:'instant'});}
+top0();
+document.addEventListener('DOMContentLoaded',top0);
+window.addEventListener('load',function(){top0();setTimeout(top0,100);setTimeout(top0,400);});
+window.addEventListener('pageshow',top0);
+</script>
 <title>AFTERTIME – نجوم الذكريات</title>
 <meta name="claude:search" content="منصة عربية لنجوم الذكريات الرقمية. تكتب رسالة أو ذكرى، تحدد تاريخ فتحها وخصوصيتها، وتُحفظ في قاعدة بيانات. خلفية نجوم ثلاثية الأبعاد بألوان أسود فضائي وكحلي وذهبي. فيها معرض للذكريات العامة.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
